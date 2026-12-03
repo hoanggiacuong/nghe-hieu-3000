@@ -1,0 +1,750 @@
+<title>Nghe Hiểu 3000</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one listening column (max 760px), sticky tab strip, cards only for the active study object; a 29-segment "level meter" tracks lessons. */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --sunk:#E9EFED; --fg:#13221F; --muted:#5A6A66; --line:#D8E1DE;
+  --accent:#0E7C66; --accent-ink:#FFFFFF; --accent-soft:#D5EEE7;
+  --warn:#B86E0B; --warn-soft:#F8E8CF; --bad:#C0392F; --bad-soft:#F7DCD9;
+  --f-ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-en:"Charis SIL","Charis","Georgia","Times New Roman",serif;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1614; --surface:#16211E; --sunk:#111B18; --fg:#E4EEEA; --muted:#93A6A0; --line:#263430;
+  --accent:#3EC4A2; --accent-ink:#04221B; --accent-soft:#163A31;
+  --warn:#E5A548; --warn-soft:#3A2A12; --bad:#EE746B; --bad-soft:#3D1D1A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1614; --surface:#16211E; --sunk:#111B18; --fg:#E4EEEA; --muted:#93A6A0; --line:#263430;
+  --accent:#3EC4A2; --accent-ink:#04221B; --accent-soft:#163A31;
+  --warn:#E5A548; --warn-soft:#3A2A12; --bad:#EE746B; --bad-soft:#3D1D1A; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 6px}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand small{color:var(--muted);font-weight:500;font-size:13px}
+.wave{display:inline-flex;gap:2px;align-items:center;height:18px}
+.wave i{display:block;width:3px;border-radius:2px;background:var(--accent);height:30%}
+.wave i:nth-child(2){height:70%}.wave i:nth-child(3){height:100%}.wave i:nth-child(4){height:55%}.wave i:nth-child(5){height:35%}
+body.speaking .wave i{animation:vu .5s ease-in-out infinite alternate}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.05s}.wave i:nth-child(5){animation-delay:.15s}
+@keyframes vu{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:6px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
+nav.tabs a[aria-current="page"]{background:var(--fg);color:var(--bg)}
+main{padding-block:20px 64px}
+section[data-view]{display:grid;gap:20px}
+h2{font-size:22px;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:16px;margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.play{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:inline-grid;place-items:center;padding:0}
+.play:hover{border-color:var(--accent);color:var(--accent)}
+.play svg{width:16px;height:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.en{font-family:var(--f-en)}
+.ipa{font-family:var(--f-en);color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Home */
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.meter{display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:3px;height:34px;align-items:end}
+.meter i{display:block;border-radius:2px;background:var(--sunk);height:100%;position:relative;overflow:hidden}
+.meter i b{position:absolute;inset:auto 0 0;background:var(--accent);display:block}
+.meter i.locked{background:repeating-linear-gradient(135deg,var(--sunk) 0 3px,transparent 3px 6px)}
+.meter-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.plan{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.plan li{display:flex;gap:12px;align-items:flex-start}
+.plan li .dot{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+
+/* Flashcard */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 22px;display:grid;gap:14px;justify-items:center;text-align:center;min-height:320px;align-content:center}
+.card .word{font-family:var(--f-en);font-size:44px;font-weight:700;letter-spacing:-.01em;line-height:1.1;word-break:break-word}
+.card .hidden-word{font-size:30px;letter-spacing:.3em;color:var(--muted)}
+.bigplay{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.bigplay svg{width:34px;height:34px}
+.card .vi{font-size:20px;font-weight:600;text-wrap:balance}
+.pos{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.example{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--sunk);border-radius:10px;padding:12px 14px;width:100%}
+.example .en{font-size:17px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{border-radius:12px;padding:12px 8px;border:1px solid var(--line);background:var(--surface);font-weight:700;display:grid;gap:2px}
+.rate button small{font-weight:500;color:var(--muted);font-size:12px}
+.rate .r1{border-color:var(--bad);color:var(--bad)}.rate .r1:hover{background:var(--bad-soft)}
+.rate .r2{border-color:var(--warn);color:var(--warn)}.rate .r2:hover{background:var(--warn-soft)}
+.rate .r3{border-color:var(--accent);color:var(--accent)}.rate .r3:hover{background:var(--accent-soft)}
+.practice{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;margin-top:12px}
+.practice input,.practice textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-en);font-size:17px;resize:vertical}
+.practice input.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.phrases{display:grid;gap:6px;width:100%;text-align:left}
+.ph{display:flex;gap:10px;align-items:center;padding:6px 10px 6px 6px;border-radius:10px;border:1px solid var(--line)}
+.ph.cur{border-color:var(--accent);background:var(--accent-soft)}
+.ph .en{font-size:17px;font-weight:700}
+.ph .play{width:30px;height:30px}
+.wl-ph{font-size:14px;margin-top:2px}
+.wl-ph b{font-family:var(--f-en)}
+.ticks{font-size:13px;color:var(--muted)}
+.ticks b{color:var(--accent)}
+.own{font-size:14px;margin-top:2px}
+.own::before{content:"Câu của anh: ";font-family:var(--f-ui);color:var(--accent);font-weight:600;font-size:12px}
+.progressbar{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.progressbar b{display:block;height:100%;background:var(--accent);transition:width .3s}
+.kbd{font-size:12px;color:var(--muted)}
+.kbd kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
+
+/* Dialogues */
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ditem{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:6px}
+.ditem:hover{border-color:var(--accent)}
+.ditem .meta{display:flex;gap:8px;font-size:12px;color:var(--muted);align-items:center}
+.done-chip{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 7px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:10px;border:1px solid transparent}
+.line.now{background:var(--accent-soft);border-color:var(--accent)}
+.spk{width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:4px}
+.spk.A{background:var(--fg);color:var(--bg)}.spk.B{background:var(--sunk);color:var(--fg);border:1px solid var(--line)}
+.line .txt{min-width:0}
+.line .en{font-size:17px}
+.line .vi{font-size:14px;color:var(--muted)}
+.blur .en{filter:blur(6px);user-select:none;cursor:pointer}
+.blur .line.shown .en{filter:none}
+.novi .vi{display:none}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.switch{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.switch input{accent-color:var(--accent);width:16px;height:16px}
+.dict{display:grid;gap:14px}
+.dict input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-en);font-size:18px}
+.diff span{font-family:var(--f-en);font-size:18px;padding:1px 3px;border-radius:4px;margin-right:2px}
+.diff .ok{background:var(--accent-soft);color:var(--accent)}
+.diff .miss{background:var(--bad-soft);color:var(--bad);text-decoration:underline wavy}
+.score{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Speech + words */
+.tbl{width:100%;border-collapse:collapse}
+.tbl td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{width:42px;padding-left:0}
+.tbl .en{font-size:17px;font-weight:700}
+.tbl .full{font-size:13px;color:var(--muted)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.lesson{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;display:grid;gap:4px}
+.lesson[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lesson:disabled{background:transparent;border-style:dashed;cursor:default;color:var(--muted)}
+.lesson small{color:var(--muted);font-size:12px}
+.mini{height:4px;background:var(--sunk);border-radius:2px;overflow:hidden}.mini b{display:block;height:100%;background:var(--accent)}
+.status{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.st-new{background:var(--sunk);color:var(--muted)}.st-learn{background:var(--warn-soft);color:var(--warn)}.st-ok{background:var(--accent-soft);color:var(--accent)}
+.search{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.settings{display:grid;gap:14px}
+.settings label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.settings select,.settings input[type=range]{width:100%}
+.settings select{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:20}
+.confirm{background:var(--bad-soft);border:1px solid var(--bad);border-radius:10px;padding:12px;display:grid;gap:10px}
+@media (max-width:520px){
+  .card .word{font-size:36px}
+  .today{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat b{font-size:22px}
+  .meter{height:26px;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){body.speaking .wave i{animation:none}.progressbar b{transition:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Nghe Hiểu 3000</h1>
+      <small id="hdrStreak" class="num"></small>
+    </div>
+    <nav class="tabs" aria-label="Mục">
+      <a href="#hom-nay" data-nav="hom-nay">Hôm nay</a>
+      <a href="#hoc" data-nav="hoc">Học từ</a>
+      <a href="#hoi-thoai" data-nav="hoi-thoai">Hội thoại</a>
+      <a href="#van-noi" data-nav="van-noi">Văn nói</a>
+      <a href="#tu-vung" data-nav="tu-vung">Danh sách từ</a>
+      <a href="#cai-dat" data-nav="cai-dat">Cài đặt</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="loading" class="muted">Đang tải dữ liệu từ vựng…</p>
+
+  <!-- HOME -->
+  <section data-view="hom-nay" hidden>
+    <div>
+      <div class="eyebrow" id="todayDate"></div>
+      <h2 id="homeHead">Hôm nay học gì?</h2>
+    </div>
+    <div class="today">
+      <div class="stat"><b id="sDue">0</b><span>từ cần ôn</span></div>
+      <div class="stat"><b id="sNew">0</b><span>từ mới hôm nay</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>ngày liên tục</span></div>
+    </div>
+    <div class="row"><a class="btn primary" href="#hoc" id="homeStart">Bắt đầu học</a><a class="btn" href="#hoi-thoai">Luyện nghe hội thoại</a></div>
+    <div class="panel" style="display:grid;gap:10px">
+      <div class="row" style="justify-content:space-between"><h3>Tiến độ 3.000 từ</h3><span class="num muted" id="sTotal"></span></div>
+      <div class="meter" id="meter" aria-label="Tiến độ theo bài"></div>
+      <div class="meter-legend"><span>Bài 1</span><span>Mỗi vạch là một bài 100 từ</span><span>Bài 29</span></div>
+    </div>
+    <div class="panel" style="display:grid;gap:12px">
+      <h3>Cách học mỗi ngày (khoảng 20 phút)</h3>
+      <ul class="plan">
+        <li><span class="dot">1</span><span><b>Ôn từ cũ trước.</b> Nghe từ, đoán nghĩa trong đầu rồi mới lật thẻ. Chấm thật lòng: Quên / Khó / Nhớ.</span></li>
+        <li><span class="dot">2</span><span><b>Học 20 từ mới.</b> Bấm nghe câu ví dụ và nhại lại thành tiếng.</span></li>
+        <li><span class="dot">3</span><span><b>Nghe một đoạn hội thoại.</b> Nghe không phụ đề trước, sau đó mới hiện chữ, cuối cùng thử chép chính tả.</span></li>
+      </ul>
+      <p class="note" style="margin:0">720 từ đầu tiên (bài 1–8) là bộ NGSL-Spoken: những từ chiếm khoảng 90% lời nói hằng ngày. Học xong 8 bài này là nghe được phần lớn hội thoại thông thường.</p>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section data-view="hoc" hidden>
+    <div class="row" style="justify-content:space-between">
+      <div><div class="eyebrow" id="learnEyebrow">Phiên học</div><h2 id="learnHead">Học từ</h2></div>
+      <span class="num muted" id="learnCount"></span>
+    </div>
+    <div class="progressbar"><b id="learnBar" style="width:0%"></b></div>
+    <div id="cardHost"></div>
+    <p class="kbd" id="kbdHint">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> chấm điểm · <kbd>R</kbd> nghe lại · <kbd>K</kbd> biết rồi, bỏ qua</p>
+  </section>
+
+  <!-- DIALOGUES -->
+  <section data-view="hoi-thoai" hidden>
+    <div id="dlgListView" style="display:grid;gap:16px">
+      <div><div class="eyebrow">Luyện nghe</div><h2>Hội thoại theo tình huống</h2></div>
+      <p class="muted" style="margin:0">Cấp 1–2 dùng từ trong bài 1–4, cấp 3–5 cần thêm bài 5–8. Mỗi bài nên nghe ít nhất 3 lượt: không phụ đề, có phụ đề, rồi chép chính tả.</p>
+      <div class="dlist" id="dlist"></div>
+    </div>
+    <div id="dlgView" hidden style="display:grid;gap:16px">
+      <div class="row" style="justify-content:space-between">
+        <button class="btn ghost sm" id="dlgBack">← Tất cả hội thoại</button>
+        <div class="seg" role="group" aria-label="Chế độ">
+          <button id="mListen" aria-pressed="true">Nghe</button>
+          <button id="mDict" aria-pressed="false">Chép chính tả</button>
+        </div>
+      </div>
+      <div><div class="eyebrow" id="dlgMeta"></div><h2 id="dlgTitle"></h2></div>
+      <div id="listenPane" style="display:grid;gap:14px">
+        <div class="toolbar">
+          <div class="row">
+            <button class="btn primary" id="playAll">▶ Nghe cả bài</button>
+            <button class="btn" id="stopAll">■ Dừng</button>
+          </div>
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="optShowEn"> Hiện chữ tiếng Anh</label>
+            <label class="switch"><input type="checkbox" id="optShowVi"> Hiện tiếng Việt</label>
+          </div>
+        </div>
+        <p class="note" style="margin:0">Chữ đang bị làm mờ. Chạm vào từng câu để nghe lại và hiện câu đó.</p>
+        <div class="lines" id="lines"></div>
+        <div class="row"><button class="btn" id="markDone">Đánh dấu đã nghe hiểu bài này</button></div>
+      </div>
+      <div id="dictPane" hidden class="dict"></div>
+    </div>
+  </section>
+
+  <!-- SPOKEN ENGLISH -->
+  <section data-view="van-noi" hidden>
+    <div><div class="eyebrow">Tiếng Anh nói thật</div><h2>Nối âm và câu cửa miệng</h2></div>
+    <p class="muted" style="margin:0">Người bản xứ nói nhanh nên nhiều từ bị nuốt hoặc dính vào nhau. Biết dạng rút gọn này thì nghe sẽ đỡ bị "vấp" dù đã biết từ.</p>
+    <div class="panel"><h3 style="margin-bottom:6px">Dạng rút gọn khi nói</h3><div style="overflow-x:auto"><table class="tbl" id="tblReduce"></table></div></div>
+    <div class="panel"><h3 style="margin-bottom:6px">Câu cửa miệng hay gặp</h3><div style="overflow-x:auto"><table class="tbl" id="tblPhrase"></table></div></div>
+  </section>
+
+  <!-- WORD LIST -->
+  <section data-view="tu-vung" hidden>
+    <div><div class="eyebrow">Theo thứ tự tần suất</div><h2>Danh sách từ</h2></div>
+    <input class="search" id="search" type="search" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt…" autocomplete="off">
+    <div class="lessons" id="lessons"></div>
+    <div class="panel" style="padding:8px 14px"><div style="overflow-x:auto"><table class="tbl" id="tblWords"></table></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-view="cai-dat" hidden>
+    <div><div class="eyebrow">Tùy chỉnh</div><h2>Cài đặt</h2></div>
+    <div class="panel settings">
+      <label for="setNew">Số từ mới mỗi ngày
+        <select id="setNew"><option value="10">10 từ (nhẹ nhàng)</option><option value="20">20 từ (khuyên dùng)</option><option value="30">30 từ</option><option value="50">50 từ (tăng tốc)</option><option value="75">75 từ</option><option value="100">100 từ (một bài mỗi ngày)</option></select>
+      </label>
+      <p class="note" style="margin:-6px 0 0">Từ anh bấm "Biết rồi, bỏ qua" không tính vào số này. Mỗi từ mới sẽ kéo theo vài lượt ôn ở những ngày sau, nên học càng nhiều từ mới thì phần ôn càng dài.</p>
+      <label for="setRate">Tốc độ đọc: <span id="rateVal" class="num"></span>
+        <input type="range" id="setRate" min="0.6" max="1.2" step="0.05">
+      </label>
+      <label for="setVoice">Giọng đọc (giọng A)
+        <select id="setVoice"></select>
+      </label>
+      <label for="setVoiceB">Giọng thứ hai trong hội thoại (giọng B)
+        <select id="setVoiceB"></select>
+      </label>
+      <label class="switch" style="color:var(--fg);font-weight:600"><input type="checkbox" id="setHide"> Ẩn chữ khi học từ mới (nghe trước, nhìn sau)</label>
+      <div class="row"><button class="btn sm" id="testVoice">Nghe thử giọng</button></div>
+      <p class="note" style="margin:0" id="voiceNote">Giọng đọc lấy từ máy của anh. Trên Chrome nên chọn giọng "Google US English"; trên iPhone chọn giọng "Samantha" hoặc các giọng "Enhanced".</p>
+    </div>
+    <div class="panel settings">
+      <h3>Từ anh đã báo sai</h3>
+      <p class="note" style="margin:0">Trên mỗi thẻ có nút "Báo sai". Chép danh sách này gửi lại cho em để sửa.</p>
+      <div id="reportList" class="en"></div>
+      <div class="row"><button class="btn sm" id="copyReports">Chép danh sách</button><button class="btn sm ghost" id="clearReports">Xóa danh sách</button></div>
+    </div>
+    <div class="panel settings">
+      <h3>Dữ liệu học</h3>
+      <p class="note" style="margin:0">Tiến độ chỉ được lưu trong trình duyệt này. Đổi máy hoặc xóa dữ liệu trình duyệt thì tiến độ sẽ mất.</p>
+      <div class="row"><button class="btn sm" id="resetBtn">Xóa toàn bộ tiến độ</button></div>
+      <div id="resetConfirm" hidden class="confirm">
+        <span>Xóa hết tiến độ học? Không khôi phục lại được.</span>
+        <div class="row"><button class="btn sm" id="resetYes" style="border-color:var(--bad);color:var(--bad)">Xóa hết</button><button class="btn sm ghost" id="resetNo">Thôi</button></div>
+      </div>
+    </div>
+    <p class="note">Danh sách từ: New General Service List (NGSL 1.2 và NGSL-Spoken 1.2) của Browne, Culligan &amp; Phillips, giấy phép CC BY-SA 4.0. Nghĩa, ví dụ và hội thoại được soạn riêng cho ứng dụng này.</p>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+const LESSON = 100, TOTAL = 2827, LESSONS = Math.ceil(TOTAL / LESSON);
+const DAY = 86400000;
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) { if (k === 'class') e.className = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else if (a[k] !== false && a[k] != null) e.setAttribute(k, a[k]); } for (const c of kids.flat(Infinity)) if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const playBtn = (text, opts = {}, label = 'Nghe') => { const b = el('button', { class: 'play', 'aria-label': label, title: label, onclick: e => { e.stopPropagation(); speak(text, opts); } }); b.innerHTML = ICON_PLAY; return b; };
+
+// ---------- storage ----------
+const KEY = 'nghehieu3000-v1';
+const defaults = () => ({ srs: {}, newPerDay: 20, rate: 0.9, voice: '', voiceB: '', hide: true, log: {}, reports: [], dlgDone: {}, newDay: { d: '', n: 0 }, notes: {} });
+let S = defaults();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(defaults(), JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const logToday = k => { const t = today(); S.log[t] = S.log[t] || { n: 0, r: 0 }; S.log[t][k]++; };
+const newToday = () => (S.newDay.d === today() ? S.newDay.n : 0);
+function streak() {
+  let n = 0; const d = new Date();
+  const key = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  if (!S.log[key(d)]) d.setDate(d.getDate() - 1);
+  while (S.log[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// ---------- speech ----------
+const synth = window.speechSynthesis;
+let voices = [];
+function loadVoices() {
+  if (!synth) return;
+  voices = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const rank = v => (/en[-_]US/i.test(v.lang) ? 0 : /en[-_]GB/i.test(v.lang) ? 1 : 2) + (/google|natural|enhanced|premium|samantha|aria|jenny|guy/i.test(v.name) ? 0 : 0.5);
+  voices.sort((a, b) => rank(a) - rank(b));
+  fillVoiceSelects();
+}
+if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+const pickVoice = name => voices.find(v => v.name === name) || voices[0] || null;
+function voiceFor(spk) {
+  const a = pickVoice(S.voice);
+  if (spk !== 'B') return { voice: a, pitch: 1 };
+  let b = S.voiceB ? pickVoice(S.voiceB) : voices.find(v => v !== a && v.lang === (a && a.lang)) || voices.find(v => v !== a);
+  return b && b !== a ? { voice: b, pitch: 1 } : { voice: a, pitch: 1.25 };
+}
+let speakToken = 0;
+function speak(text, opts = {}) {
+  if (!synth) { toast('Trình duyệt này không hỗ trợ đọc tiếng Anh.'); return Promise.resolve(); }
+  synth.cancel();
+  const token = ++speakToken;
+  return speakOne(text, opts, token);
+}
+function speakOne(text, opts, token) {
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceFor(opts.spk);
+    if (v.voice) { u.voice = v.voice; u.lang = v.voice.lang; } else u.lang = 'en-US';
+    u.pitch = v.pitch; u.rate = (opts.rate || S.rate);
+    document.body.classList.add('speaking');
+    const done = () => { if (token === speakToken) document.body.classList.remove('speaking'); res(token === speakToken); };
+    u.onend = done; u.onerror = done;
+    synth.speak(u);
+  });
+}
+const stopSpeak = () => { speakToken++; synth && synth.cancel(); document.body.classList.remove('speaking'); };
+
+// ---------- data ----------
+let WORDS = [], DLG = [], SPEECH = { reduce: [], phrase: [] };
+const byWord = new Map();
+
+// ---------- SRS ----------
+const statusOf = w => { const s = S.srs[w]; if (!s) return 'new'; return s.ivl >= 21 ? 'ok' : 'learn'; };
+function dueList() { const now = Date.now(); return WORDS.filter(x => S.srs[x.w] && S.srs[x.w].due <= now).sort((a, b) => S.srs[a.w].due - S.srs[b.w].due); }
+function newList(limit) { const out = []; for (const x of WORDS) { if (out.length >= limit) break; if (!S.srs[x.w]) out.push(x); } return out; }
+function grade(w, g) {
+  const s = S.srs[w] || { ivl: 0, ease: 2.5, reps: 0, lapses: 0, due: 0, isNew: true };
+  const wasNew = !S.srs[w];
+  if (g === 1) { s.lapses++; s.reps = 0; s.ivl = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.due = Date.now(); }
+  else if (g === 2) { s.ivl = s.ivl ? Math.max(1, Math.round(s.ivl * 1.2)) : 1; s.ease = Math.max(1.3, s.ease - 0.15); s.reps++; s.due = startOfDay() + s.ivl * DAY; }
+  else { s.ivl = s.ivl === 0 ? (s.reps ? 1 : 1) : s.ivl === 1 ? 3 : Math.round(s.ivl * s.ease); s.reps++; s.due = startOfDay() + s.ivl * DAY; }
+  S.srs[w] = s;
+  if (wasNew) { if (S.newDay.d !== today()) S.newDay = { d: today(), n: 0 }; S.newDay.n++; logToday('n'); } else logToday('r');
+  save();
+}
+const startOfDay = () => { const d = new Date(); d.setHours(4, 0, 0, 0); return d.getTime(); };
+
+// ---------- learn session ----------
+let sess = null;
+function buildSession() {
+  const due = dueList();
+  const nw = newList(Math.max(0, S.newPerDay - newToday()));
+  sess = { queue: [...due.map(x => ({ w: x, isNew: false })), ...nw.map(x => ({ w: x, isNew: true }))], total: due.length + nw.length, done: 0, flipped: false };
+}
+function renderLearn() {
+  if (!WORDS.length) return;
+  if (!sess || (!sess.queue.length && sess.total === 0)) buildSession();
+  const host = $('#cardHost'); host.innerHTML = '';
+  $('#learnBar').style.width = sess.total ? (100 * sess.done / sess.total) + '%' : '0%';
+  $('#learnCount').textContent = sess.total ? `${sess.done}/${sess.total}` : '';
+  const cur = sess.queue[0];
+  if (!cur) {
+    $('#learnHead').textContent = 'Xong phần hôm nay';
+    $('#learnEyebrow').textContent = 'Phiên học';
+    $('#kbdHint').hidden = true;
+    const allNew = WORDS.every(x => S.srs[x.w]);
+    host.append(el('div', { class: 'card' },
+      el('div', { class: 'vi' }, sess.total ? 'Hôm nay anh đã học xong. Giỏi lắm!' : (allNew ? 'Anh đã học hết các từ hiện có.' : 'Hiện không có từ nào cần ôn.')),
+      el('p', { class: 'muted', style: 'margin:0;max-width:40ch' }, 'Giờ là lúc luyện nghe một đoạn hội thoại để dùng các từ vừa học.'),
+      el('div', { class: 'row', style: 'justify-content:center' },
+        el('a', { class: 'btn primary', href: '#hoi-thoai' }, 'Nghe hội thoại'),
+        el('button', { class: 'btn', onclick: () => { S.newDay = { d: today(), n: Math.max(0, newToday() - 10) }; save(); sess = null; renderLearn(); } }, 'Học thêm 10 từ mới'))));
+    return;
+  }
+  $('#kbdHint').hidden = false;
+  const x = cur.w;
+  $('#learnEyebrow').textContent = cur.isNew ? `Từ mới · Bài ${Math.floor(x.i / LESSON) + 1}` : 'Ôn tập';
+  $('#learnHead').textContent = sess.flipped ? x.w : (cur.isNew && S.hide ? 'Nghe và đoán nghĩa' : 'Từ này nghĩa là gì?');
+  const card = el('div', { class: 'card' });
+  if (!sess.flipped) {
+    const front = frontText(x), isPh = front !== x.w;
+    const big = el('button', { class: 'bigplay', 'aria-label': isPh ? 'Nghe cụm' : 'Nghe từ', onclick: () => speak(front) }); big.innerHTML = ICON_PLAY;
+    card.append(big);
+    if (S.hide) card.append(el('div', { class: 'hidden-word', 'aria-label': 'Chữ đang ẩn' }, isPh ? front.split(' ').map(t => '•'.repeat(Math.min(6, t.length))).join('  ') : '•'.repeat(Math.min(10, x.w.length))));
+    else card.append(el('div', { class: 'word', style: isPh ? 'font-size:32px' : null }, front));
+    card.append(el('p', { class: 'muted', style: 'margin:0' }, isPh ? `Máy đọc một cụm có từ đang học. ${S.hide ? 'Nghe kỹ, đoán' : 'Đoán'} nghĩa cả cụm trong đầu, rồi lật thẻ.` : (S.hide ? 'Nghe kỹ, đoán nghĩa trong đầu, rồi lật thẻ.' : 'Đoán nghĩa trong đầu, rồi lật thẻ.')));
+    card.append(el('div', { class: 'row', style: 'justify-content:center' }, el('button', { class: 'btn primary', onclick: flip }, 'Lật thẻ'), isPh ? el('button', { class: 'btn ghost sm', onclick: () => speak(x.w) }, 'Nghe từ đơn') : null));
+    if (cur.isNew) card.append(el('button', { class: 'btn sm', onclick: markKnown, title: 'Phím K' }, 'Biết rồi, bỏ qua'));
+    host.append(card);
+    setTimeout(() => speak(front), 150);
+  } else {
+    card.append(el('div', { class: 'row', style: 'justify-content:center' }, el('div', { class: 'word' }, x.w), playBtn(x.w)));
+    card.append(el('div', { class: 'row', style: 'justify-content:center' }, el('span', { class: 'ipa' }, x.ipa || ''), x.pos ? el('span', { class: 'pos' }, x.pos) : null));
+    card.append(el('div', { class: 'vi' }, x.vi || ''));
+    if (x.ph && x.ph.length) card.append(el('div', { class: 'phrases' }, el('div', { class: 'eyebrow' }, 'Cụm hay gặp'),
+      x.ph.map(([en, vi]) => el('div', { class: 'ph' + (en === frontText(x) ? ' cur' : '') }, playBtn(en, {}, 'Nghe cụm'), el('div', {}, el('span', { class: 'en' }, en), el('span', { class: 'muted' }, ' · ' + vi))))));
+    if (x.ex) card.append(el('div', { class: 'example' }, playBtn(x.ex, {}, 'Nghe câu ví dụ'), el('div', {}, el('div', { class: 'en' }, x.ex), el('div', { class: 'muted' }, x.exvi || ''))));
+    const note = (S.notes && S.notes[x.w]) || '';
+    const ownTxt = el('div', { class: 'en', id: 'ownOnCardText' }, note);
+    const ownBlock = el('div', { class: 'example', id: 'ownOnCard', style: 'background:var(--accent-soft)' }, playBtn('', {}, 'Nghe câu của anh'), el('div', {}, el('div', { class: 'eyebrow', style: 'color:var(--accent)' }, 'Câu của anh'), ownTxt));
+    ownBlock.querySelector('.play').onclick = e => { e.stopPropagation(); const t = ownTxt.textContent.trim(); if (t) speak(t); };
+    ownBlock.hidden = !note;
+    card.append(ownBlock);
+    card.append(el('button', { class: 'btn ghost sm', onclick: () => report(x.w) }, S.reports.includes(x.w) ? 'Đã báo sai' : 'Báo sai'));
+    host.append(card);
+    const s = S.srs[x.w];
+    const nextLbl = g => { if (g === 1) return 'gặp lại ngay'; const ivl = !s ? 1 : g === 2 ? (s.ivl ? Math.max(1, Math.round(s.ivl * 1.2)) : 1) : (s.ivl === 0 ? 1 : s.ivl === 1 ? 3 : Math.round(s.ivl * s.ease)); return ivl === 1 ? 'ôn lại ngày mai' : `ôn lại sau ${ivl} ngày`; };
+    host.append(el('div', { class: 'rate', style: 'margin-top:12px' },
+      el('button', { class: 'r1', onclick: () => rate(1) }, 'Quên', el('small', {}, nextLbl(1))),
+      el('button', { class: 'r2', onclick: () => rate(2) }, 'Khó', el('small', {}, nextLbl(2))),
+      el('button', { class: 'r3', onclick: () => rate(3) }, 'Nhớ', el('small', {}, nextLbl(3)))));
+    host.append(practiceBox(x));
+    setTimeout(() => speak(x.ex || x.w), 150);
+  }
+}
+function frontText(x) { if (!x.ph || !x.ph.length) return x.w; const s = S.srs[x.w]; return x.ph[((s && (s.reps + s.lapses)) || 0) % x.ph.length][0]; }
+const normType = s => s.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function practiceBox(x) {
+  let count = 0;
+  const ticks = el('div', { class: 'ticks' });
+  const upd = () => { ticks.innerHTML = ''; if (count) ticks.append('Đã gõ đúng ', el('b', { class: 'num' }, count + ' lần'), '. Gõ tiếp nếu anh muốn.'); else ticks.append('Gõ đi gõ lại bao nhiêu lần cũng được. Mỗi lần gõ đúng, ô sẽ tự xóa để anh gõ lại.'); };
+  const inp = el('input', { type: 'text', id: 'typeWord', placeholder: `Gõ "${x.w}" rồi bấm Enter`, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Gõ lại từ' });
+  const submit = () => {
+    const v = normType(inp.value); if (!v) return;
+    if (v === normType(x.w)) { count++; inp.value = ''; inp.classList.remove('wrong'); speak(x.w); upd(); }
+    else { inp.classList.add('wrong'); ticks.innerHTML = ''; ticks.append('Chưa đúng, từ cần gõ là ', el('b', { class: 'en' }, x.w), '.'); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  inp.addEventListener('input', () => inp.classList.remove('wrong'));
+  upd();
+  const own = el('textarea', { id: 'ownSentence', rows: 2, placeholder: `Tự đặt một câu có "${x.w}", ví dụ về chuyện của anh…`, 'aria-label': 'Tự đặt câu', spellcheck: 'false' });
+  own.value = (S.notes && S.notes[x.w]) || '';
+  const status = el('span', { class: 'note' }, own.value ? 'Câu của anh đã được lưu.' : '');
+  own.addEventListener('input', () => {
+    const t = own.value.trim();
+    if (t) S.notes[x.w] = t; else delete S.notes[x.w];
+    save();
+    const oc = document.getElementById('ownOnCard'); if (oc) { oc.hidden = !t; document.getElementById('ownOnCardText').textContent = t; }
+    status.textContent = !t ? '' : new RegExp('\\b' + escRe(x.w.toLowerCase()), 'i').test(t) ? 'Đã lưu.' : `Đã lưu. Câu chưa thấy chữ "${x.w}" (nếu anh dùng dạng khác như thêm -s, -ed, -ing thì không sao).`;
+  });
+  const hear = el('button', { class: 'btn sm', onclick: () => { const t = own.value.trim(); if (t) speak(t); else own.focus(); } }, '▶ Nghe câu của anh');
+  return el('div', { class: 'practice' },
+    el('div', { class: 'eyebrow' }, 'Gõ lại cho nhớ'), inp, ticks,
+    el('div', { class: 'eyebrow', style: 'margin-top:8px' }, 'Tự đặt câu'), own,
+    el('div', { class: 'row', style: 'justify-content:space-between' }, hear, status));
+}
+function markKnown() {
+  if (!sess || !sess.queue[0] || !sess.queue[0].isNew) return;
+  const cur = sess.queue.shift();
+  S.srs[cur.w.w] = { ivl: 30, ease: 2.7, reps: 2, lapses: 0, due: startOfDay() + 30 * DAY, known: true };
+  logToday('r'); save();
+  const inQ = new Set(sess.queue.map(q => q.w.w));
+  const nx = WORDS.find(x => !S.srs[x.w] && !inQ.has(x.w));
+  if (nx) sess.queue.push({ w: nx, isNew: true }); else sess.total--;
+  sess.flipped = false; renderLearn(); renderHeader();
+}
+function flip() { if (!sess || !sess.queue[0] || sess.flipped) return; sess.flipped = true; renderLearn(); }
+function rate(g) {
+  if (!sess || !sess.flipped) return;
+  const cur = sess.queue.shift();
+  grade(cur.w.w, g);
+  if (g === 1) sess.queue.splice(Math.min(3, sess.queue.length), 0, { w: cur.w, isNew: false });
+  else sess.done++;
+  sess.flipped = false;
+  renderLearn(); renderHeader();
+}
+function report(w) { if (!S.reports.includes(w)) { S.reports.push(w); save(); toast('Đã ghi lại. Vào Cài đặt để chép danh sách gửi em.'); } renderLearn(); }
+document.addEventListener('keydown', e => {
+  if (currentView() !== 'hoc' || e.target.matches('input,select,textarea')) return;
+  if (e.key === ' ') { e.preventDefault(); sess && sess.flipped ? null : flip(); }
+  else if (['1', '2', '3'].includes(e.key)) rate(+e.key);
+  else if (e.key.toLowerCase() === 'k' && sess && !sess.flipped) markKnown();
+  else if (e.key.toLowerCase() === 'r' && sess && sess.queue[0]) speak(sess.flipped ? (sess.queue[0].w.ex || sess.queue[0].w.w) : frontText(sess.queue[0].w));
+});
+
+// ---------- dialogues ----------
+let curDlg = null;
+function renderDlgList() {
+  const host = $('#dlist'); host.innerHTML = '';
+  for (const d of DLG) host.append(el('button', { class: 'ditem', onclick: () => openDlg(d.id) },
+    el('div', { class: 'meta' }, el('span', {}, 'Cấp ' + d.level), el('span', {}, '·'), el('span', {}, d.topic), S.dlgDone[d.id] ? el('span', { class: 'done-chip' }, 'Đã nghe') : null),
+    el('b', {}, d.title), el('span', { class: 'muted en', style: 'font-size:14px' }, d.lines[0][1])));
+}
+function openDlg(id) {
+  curDlg = DLG.find(d => d.id === id); if (!curDlg) return;
+  stopSpeak();
+  $('#dlgListView').hidden = true; $('#dlgView').hidden = false;
+  $('#dlgTitle').textContent = curDlg.title;
+  $('#dlgMeta').textContent = `Cấp ${curDlg.level} · ${curDlg.topic} · ${curDlg.lines.length} câu`;
+  setMode('listen'); renderLines(); window.scrollTo(0, 0);
+}
+function renderLines() {
+  const host = $('#lines'); host.innerHTML = '';
+  host.classList.toggle('blur', !$('#optShowEn').checked);
+  host.classList.toggle('novi', !$('#optShowVi').checked);
+  curDlg.lines.forEach(([s, en, vi], i) => {
+    const row = el('div', { class: 'line', 'data-i': i, onclick: () => { row.classList.add('shown'); playFrom(i, true); } },
+      el('span', { class: 'spk ' + s }, s), playBtn(en, { spk: s }), el('div', { class: 'txt' }, el('div', { class: 'en' }, en), el('div', { class: 'vi' }, vi)));
+    host.append(row);
+  });
+}
+async function playFrom(i, single) {
+  stopSpeak(); const token = ++speakToken;
+  const rows = [...document.querySelectorAll('#lines .line')];
+  for (let k = i; k < curDlg.lines.length; k++) {
+    rows.forEach(r => r.classList.toggle('now', +r.dataset.i === k));
+    const ok = await speakOne(curDlg.lines[k][1], { spk: curDlg.lines[k][0] }, token);
+    if (!ok || token !== speakToken) return;
+    if (single) break;
+    await new Promise(r => setTimeout(r, 450));
+    if (token !== speakToken) return;
+  }
+  rows.forEach(r => r.classList.remove('now'));
+}
+$('#playAll').onclick = () => playFrom(0, false);
+$('#stopAll').onclick = () => { stopSpeak(); document.querySelectorAll('#lines .line').forEach(r => r.classList.remove('now')); };
+$('#optShowEn').onchange = $('#optShowVi').onchange = () => { $('#lines').classList.toggle('blur', !$('#optShowEn').checked); $('#lines').classList.toggle('novi', !$('#optShowVi').checked); };
+$('#markDone').onclick = () => { S.dlgDone[curDlg.id] = true; logToday('r'); save(); toast('Đã đánh dấu. Chuyển sang chép chính tả để kiểm tra lại nhé.'); renderHeader(); };
+$('#dlgBack').onclick = () => { location.hash = 'hoi-thoai'; closeDlg(); };
+function closeDlg() { stopSpeak(); curDlg = null; $('#dlgListView').hidden = false; $('#dlgView').hidden = true; renderDlgList(); }
+function setMode(m) {
+  $('#mListen').setAttribute('aria-pressed', m === 'listen'); $('#mDict').setAttribute('aria-pressed', m === 'dict');
+  $('#listenPane').hidden = m !== 'listen'; $('#dictPane').hidden = m !== 'dict';
+  stopSpeak();
+  if (m === 'dict') { dict = { i: 0, scores: [] }; renderDict(); }
+}
+$('#mListen').onclick = () => setMode('listen');
+$('#mDict').onclick = () => setMode('dict');
+
+let dict = null;
+const norm = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+function diffWords(ref, got) {
+  const a = norm(ref), b = norm(got);
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const marks = []; let i = 0, j = 0;
+  while (i < a.length) { if (j < b.length && a[i] === b[j]) { marks.push([a[i], true]); i++; j++; } else if (j < b.length && dp[i][j + 1] >= dp[i + 1][j]) j++; else { marks.push([a[i], false]); i++; } }
+  const hit = marks.filter(m => m[1]).length;
+  return { marks, score: a.length ? Math.round(100 * hit / Math.max(a.length, b.length)) : 0 };
+}
+function renderDict() {
+  const host = $('#dictPane'); host.innerHTML = '';
+  const n = curDlg.lines.length;
+  if (dict.i >= n) {
+    const avg = Math.round(dict.scores.reduce((a, b) => a + b, 0) / (dict.scores.length || 1));
+    if (avg >= 80) { S.dlgDone[curDlg.id] = true; save(); }
+    host.append(el('div', { class: 'panel', style: 'display:grid;gap:10px;justify-items:start' },
+      el('div', { class: 'eyebrow' }, 'Kết quả'), el('div', { class: 'score' }, avg + '%'),
+      el('p', { style: 'margin:0' }, avg >= 80 ? 'Rất tốt! Anh đã nghe được gần hết bài này.' : avg >= 50 ? 'Khá rồi. Nghe lại bài ở chế độ Nghe vài lượt rồi chép lại nhé.' : 'Bài này còn khó. Hãy nghe nhiều lượt có phụ đề trước rồi quay lại.'),
+      el('div', { class: 'row' }, el('button', { class: 'btn primary', onclick: () => { dict = { i: 0, scores: [] }; renderDict(); } }, 'Làm lại'), el('button', { class: 'btn', onclick: () => setMode('listen') }, 'Về chế độ Nghe'))));
+    return;
+  }
+  const [s, en, vi] = curDlg.lines[dict.i];
+  const input = el('input', { type: 'text', id: 'dictInput', placeholder: 'Gõ lại câu anh nghe được…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const result = el('div', { style: 'display:grid;gap:8px' });
+  let checked = false;
+  const check = () => {
+    if (checked) { dict.i++; renderDict(); return; }
+    checked = true;
+    const r = diffWords(en, input.value); dict.scores.push(r.score);
+    result.append(el('div', { class: 'diff' }, r.marks.map(([w, ok]) => el('span', { class: ok ? 'ok' : 'miss' }, w))),
+      el('div', { class: 'row' }, el('b', { class: 'num' }, r.score + '%'), el('span', { class: 'en' }, en)),
+      el('div', { class: 'muted' }, vi));
+    btn.textContent = dict.i + 1 < n ? 'Câu tiếp theo →' : 'Xem kết quả';
+  };
+  const btn = el('button', { class: 'btn primary', onclick: check }, 'Kiểm tra');
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  host.append(el('div', { class: 'row', style: 'justify-content:space-between' }, el('span', { class: 'eyebrow num' }, `Câu ${dict.i + 1}/${n} · Người ${s}`), el('span', { class: 'muted', style: 'font-size:13px' }, 'Không cần gõ dấu câu hay chữ hoa')),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn', onclick: () => speak(en, { spk: s }) }, '▶ Nghe'),
+      el('button', { class: 'btn', onclick: () => speak(en, { spk: s, rate: Math.max(0.5, S.rate - 0.25) }) }, '▶ Nghe chậm')),
+    input, el('div', { class: 'row' }, btn, el('button', { class: 'btn ghost', onclick: () => { input.value = ''; if (!checked) check(); } }, 'Chịu, xem đáp án')), result);
+  setTimeout(() => { input.focus({ preventScroll: true }); speak(en, { spk: s }); }, 100);
+}
+
+// ---------- spoken english ----------
+function renderSpeech() {
+  const r = $('#tblReduce'); r.innerHTML = '';
+  for (const [w, full, vi, ex, exvi] of SPEECH.reduce) r.append(el('tr', {}, el('td', {}, playBtn(ex)), el('td', {}, el('div', {}, el('span', { class: 'en' }, w), ' ', el('span', { class: 'full' }, '= ' + full + ' · ' + vi)), el('div', { class: 'en' }, ex), el('div', { class: 'muted', style: 'font-size:14px' }, exvi))));
+  const p = $('#tblPhrase'); p.innerHTML = '';
+  for (const [en, vi] of SPEECH.phrase) p.append(el('tr', {}, el('td', {}, playBtn(en)), el('td', {}, el('div', { class: 'en' }, en), el('div', { class: 'muted', style: 'font-size:14px' }, vi))));
+}
+
+// ---------- word list ----------
+let curLesson = 0;
+function lessonStats(k) { const ws = WORDS.slice(k * LESSON, (k + 1) * LESSON); return { n: ws.length, learned: ws.filter(x => S.srs[x.w]).length, ok: ws.filter(x => statusOf(x.w) === 'ok').length }; }
+function renderLessons() {
+  const host = $('#lessons'); host.innerHTML = '';
+  for (let k = 0; k < LESSONS; k++) {
+    const st = lessonStats(k), avail = st.n > 0;
+    const b = el('button', { class: 'lesson', 'aria-pressed': k === curLesson && !$('#search').value, disabled: !avail, onclick: () => { curLesson = k; $('#search').value = ''; renderLessons(); renderWords(); } },
+      el('b', {}, 'Bài ' + (k + 1)), el('small', { class: 'num' }, avail ? `${st.learned}/${st.n} đã học` : 'Đang soạn'),
+      avail ? el('div', { class: 'mini' }, el('b', { style: `width:${100 * st.learned / st.n}%` })) : null);
+    host.append(b);
+  }
+}
+function renderWords() {
+  const q = $('#search').value.trim().toLowerCase();
+  const list = q ? WORDS.filter(x => x.w.toLowerCase().includes(q) || (x.vi || '').toLowerCase().includes(q) || ((S.notes && S.notes[x.w]) || '').toLowerCase().includes(q) || (x.ph || []).some(p => p[0].toLowerCase().includes(q))).slice(0, 100) : WORDS.slice(curLesson * LESSON, (curLesson + 1) * LESSON);
+  const t = $('#tblWords'); t.innerHTML = '';
+  if (!list.length) { t.append(el('tr', {}, el('td', { colspan: 3, class: 'muted' }, 'Không tìm thấy từ nào.'))); return; }
+  const lbl = { new: ['Chưa học', 'st-new'], learn: ['Đang học', 'st-learn'], ok: ['Đã vững', 'st-ok'] };
+  for (const x of list) {
+    const [txt, cls] = lbl[statusOf(x.w)];
+    t.append(el('tr', {}, el('td', {}, playBtn(x.w)),
+      el('td', {}, el('div', {}, el('span', { class: 'en' }, x.w), ' ', el('span', { class: 'ipa' }, x.ipa || ''), ' ', x.pos ? el('span', { class: 'pos' }, x.pos) : null), el('div', {}, x.vi || ''), x.ph && x.ph.length ? el('div', { class: 'wl-ph' }, x.ph.map(([en, vi], k) => [k ? ' · ' : '', el('b', {}, en), el('span', { class: 'muted' }, ' ' + vi)])) : null, x.ex ? el('div', { class: 'muted en', style: 'font-size:14px' }, x.ex) : null, S.notes && S.notes[x.w] ? el('div', { class: 'en own' }, S.notes[x.w]) : null),
+      el('td', { style: 'text-align:right' }, el('span', { class: 'status ' + cls }, txt))));
+  }
+}
+$('#search').addEventListener('input', () => { renderLessons(); renderWords(); });
+
+// ---------- home ----------
+function renderHeader() { const s = streak(); $('#hdrStreak').textContent = s ? `${s} ngày liên tục` : ''; }
+function renderHome() {
+  const d = new Date();
+  $('#todayDate').textContent = d.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const due = dueList().length, nw = Math.min(Math.max(0, S.newPerDay - newToday()), WORDS.filter(x => !S.srs[x.w]).length);
+  $('#sDue').textContent = due; $('#sNew').textContent = nw; $('#sStreak').textContent = streak();
+  const learned = Object.keys(S.srs).length;
+  $('#sTotal').textContent = `${learned.toLocaleString('vi-VN')} / ${TOTAL.toLocaleString('vi-VN')} từ`;
+  $('#homeHead').textContent = due + nw ? `Hôm nay: ${due} từ ôn, ${nw} từ mới` : 'Hôm nay anh đã học xong';
+  $('#homeStart').textContent = due + nw ? 'Bắt đầu học' : 'Xem lại thẻ';
+  const m = $('#meter'); m.innerHTML = '';
+  for (let k = 0; k < LESSONS; k++) { const st = lessonStats(k); const i = el('i', { class: st.n ? '' : 'locked', title: `Bài ${k + 1}: ${st.n ? st.learned + '/' + st.n + ' đã học' : 'đang soạn'}` }); if (st.n) i.append(el('b', { style: `height:${100 * st.learned / st.n}%` })); m.append(i); }
+}
+
+// ---------- settings ----------
+function fillVoiceSelects() {
+  for (const [id, key, auto] of [['#setVoice', 'voice', 'Tự chọn'], ['#setVoiceB', 'voiceB', 'Tự chọn giọng khác']]) {
+    const s = $(id); if (!s) continue; s.innerHTML = '';
+    s.append(el('option', { value: '' }, auto));
+    for (const v of voices) s.append(el('option', { value: v.name }, `${v.name} (${v.lang})`));
+    s.value = S[key] || '';
+  }
+  if (!voices.length) $('#voiceNote').textContent = 'Chưa tìm thấy giọng đọc tiếng Anh trên máy này. Hãy thử mở bằng Chrome, Edge hoặc Safari.';
+}
+function renderSettings() {
+  $('#setNew').value = String(S.newPerDay); $('#setRate').value = S.rate; $('#rateVal').textContent = S.rate.toFixed(2) + 'x'; $('#setHide').checked = S.hide;
+  fillVoiceSelects();
+  $('#reportList').textContent = S.reports.length ? S.reports.join(', ') : 'Chưa có từ nào.';
+}
+$('#setNew').onchange = e => { S.newPerDay = +e.target.value; save(); sess = null; };
+$('#setRate').oninput = e => { S.rate = +e.target.value; $('#rateVal').textContent = S.rate.toFixed(2) + 'x'; save(); };
+$('#setVoice').onchange = e => { S.voice = e.target.value; save(); };
+$('#setVoiceB').onchange = e => { S.voiceB = e.target.value; save(); };
+$('#setHide').onchange = e => { S.hide = e.target.checked; save(); };
+$('#testVoice').onclick = async () => { await speak("Hi! How's it going?", { spk: 'A' }); speakOne("Pretty good, thanks. And you?", { spk: 'B' }, speakToken); };
+$('#copyReports').onclick = async () => { const t = 'Từ báo sai: ' + S.reports.join(', '); try { await navigator.clipboard.writeText(t); toast('Đã chép.'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#reportList')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Đã chọn sẵn, anh bấm Ctrl+C để chép.'); } };
+$('#clearReports').onclick = () => { S.reports = []; save(); renderSettings(); };
+$('#resetBtn').onclick = () => { $('#resetConfirm').hidden = false; };
+$('#resetNo').onclick = () => { $('#resetConfirm').hidden = true; };
+$('#resetYes').onclick = () => { const keep = { newPerDay: S.newPerDay, rate: S.rate, voice: S.voice, voiceB: S.voiceB, hide: S.hide }; S = Object.assign(defaults(), keep); save(); sess = null; $('#resetConfirm').hidden = true; toast('Đã xóa tiến độ.'); renderHeader(); };
+
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+// ---------- routing ----------
+const VIEWS = ['hom-nay', 'hoc', 'hoi-thoai', 'van-noi', 'tu-vung', 'cai-dat'];
+const currentView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'hom-nay'; };
+function route() {
+  if (!WORDS.length) return;
+  const v = currentView();
+  document.querySelectorAll('section[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v !== 'hoi-thoai' && curDlg) closeDlg();
+  if (v !== 'hoc') stopSpeak();
+  if (v === 'hom-nay') renderHome();
+  if (v === 'hoc') { if (sess && !sess.queue.length) sess = null; renderLearn(); }
+  if (v === 'hoi-thoai' && !curDlg) renderDlgList();
+  if (v === 'van-noi') renderSpeech();
+  if (v === 'tu-vung') { renderLessons(); renderWords(); }
+  if (v === 'cai-dat') renderSettings();
+}
+window.addEventListener('hashchange', route);
+
+// ---------- boot ----------
+Promise.all(['words.json', 'dialogues.json', 'speech.json'].map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  .then(([w, d, s]) => {
+    WORDS = w.map((x, i) => Object.assign({ i }, x)); DLG = d; SPEECH = s;
+    WORDS.forEach(x => byWord.set(x.w, x));
+    $('#loading').hidden = true; renderHeader(); route();
+  })
+  .catch(err => { $('#loading').textContent = 'Không tải được dữ liệu (' + err.message + '). Hãy tải lại trang.'; });
+})();
+</script>
